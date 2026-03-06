@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Notes App</title>
+</head>
+<body>
+    <h1>Notes App</h1>
+    
+    <div>
+        <button onclick="goToCreate()">Create New Note</button>
+    </div>
+
+    <div>
+        <h2>All Notes</h2>
+        <div id="notesList"></div>
+    </div>
+
+    <script>
+        const API_URL = "http://localhost:8080";
+
+        // Load all notes on page load
+        window.onload = function() {
+            loadNotes();
+        };
+
+        function loadNotes() {
+            fetch(API_URL + "/notes")
+                .then(response => response.json())
+                .then(notes => {
+                    const notesList = document.getElementById("notesList");
+                    notesList.innerHTML = "";
+                    
+                    if (notes.length === 0) {
+                        notesList.innerHTML = "<p>No notes yet. <a href='/create.html'>Create one</a></p>";
+                        return;
+                    }
+                    
+                    notes.forEach(note => {
+                        const noteDiv = document.createElement("div");
+                        noteDiv.style.border = "1px solid black";
+                        noteDiv.style.padding = "10px";
+                        noteDiv.style.margin = "10px 0";
+                        
+                        noteDiv.innerHTML = `
+                            <h3>${note.title}</h3>
+                            <p>${note.description}</p>
+                            <a href="/edit.html?id=${note.id}">Edit</a>
+                        `;
+                        notesList.appendChild(noteDiv);
+                    });
+                })
+                .catch(error => console.error("Error loading notes:", error));
+        }
+
+        function goToCreate() {
+            window.location.href = "/create.html";
+        }
+    </script>
+</body>
+</html>

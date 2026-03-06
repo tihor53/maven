@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Note</title>
+</head>
+<body>
+    <h1>Create New Note</h1>
+    
+    <form onsubmit="submitForm(event)">
+        <div>
+            <label>Title:</label>
+            <input type="text" id="title" required>
+        </div>
+        <div>
+            <label>Description:</label>
+            <textarea id="description" required></textarea>
+        </div>
+        <div>
+            <button type="submit">Create Note</button>
+            <button type="button" onclick="goBack()">Cancel</button>
+        </div>
+    </form>
+
+    <script>
+        const API_URL = "http://localhost:8080";
+
+        function submitForm(event) {
+            event.preventDefault();
+            
+            const title = document.getElementById("title").value;
+            const description = document.getElementById("description").value;
+            
+            fetch(API_URL + "/notes", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ title: title, description: description })
+            })
+            .then(response => response.json())
+            .then(note => {
+                alert("Note created successfully!");
+                window.location.href = "/";
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                alert("Error creating note");
+            });
+        }
+
+        function goBack() {
+            window.location.href = "/";
+        }
+    </script>
+</body>
+</html>
